@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Affiliate Course Platform — Prototype</title>
+<style>
+  /* ---------- Basic Reset & Utility ---------- */
+  :root{
+    --bg:#f6f8fb; --card:#ffffff; --muted:#6b7280; --accent:#0ea5a3; --accent-2:#0369a1;
+    --glass: rgba(255,255,255,0.65);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%);color:#0f172a}
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1100px;margin:28px auto;padding:0 18px}
+  .row{display:flex;gap:18px;flex-wrap:wrap}
+  .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+  h1,h2,h3{margin:0 0 8px 0}
+  p{margin:6px 0;color:var(--muted)}
+  button{cursor:pointer;padding:8px 12px;border-radius:8px;border:0;background:var(--accent);color:white;font-weight:600}
+  input,textarea,select{padding:8px;border-radius:8px;border:1px solid #e6e9ee;background:white;width:100%}
+  .muted{color:var(--muted);font-size:0.95rem}
+
+  /* ---------- Header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:transparent}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px}
+  nav{display:flex;gap:12px;align-items:center}
+  nav a{padding:8px 10px;border-radius:8px}
+  .cta{background:var(--accent-2)}
+
+  /* ---------- Hero ---------- */
+  .hero{display:flex;gap:18px;align-items:center;margin:18px 0}
+  .hero .left{flex:1}
+  .hero .right{flex-basis:420px}
+
+  /* ---------- Courses grid ---------- */
+  .courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+
+  .course-thumb{height:140px;border-radius:8px;background:linear-gradient(90deg,#e0f2f1,#e8f5fd);display:flex;align-items:center;justify-content:center;font-weight:700;color:#034; font-size:18px}
+
+  /* ---------- Dashboard layout ---------- */
+  .dash{display:grid;grid-template-columns:220px 1fr;gap:14px}
+  .sidenav{position:sticky;top:18px;padding:12px}
+  .sidenav a{display:block;padding:8px;border-radius:8px;color:var(--muted);margin-bottom:8px}
+  .sidenav a.active{background:#eef2ff;color:var(--accent-2);font-weight:700}
+
+  .progress-bar{height:10px;background:#eef3ff;border-radius:999px;overflow:hidden}
+  .progress-bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+
+  /* ---------- Course Player ---------- */
+  .player{display:grid;grid-template-columns:320px 1fr 280px;gap:12px}
+  .lesson{padding:8px;border-radius:8px;border:1px solid #eef2ff;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .video-box{background:#000;color:#fff;height:340px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:900px){
+    .dash{grid-template-columns:1fr}
+    .player{grid-template-columns:1fr}
+    .hero{flex-direction:column}
+    .hero .right{width:100%}
+  }
+
+  /* small touches */
+  .tiny{font-size:0.85rem;color:var(--muted)}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#f1f5f9;font-weight:600}
+  .muted-small{font-size:0.85rem;color:#93a0b2}
+</style>
+</head>
+<body>
+<header class="container">
+  <div class="brand">
+    <div class="logo">LC</div>
+    <div>
+      <div style="font-weight:800">LearnCourse</div>
+      <div class="tiny muted">Learn & earn with referrals</div>
+    </div>
+  </div>
+
+  <nav>
+    <a href="#" id="nav-home">Home</a>
+    <a href="#" id="nav-courses">Courses</a>
+    <a href="#" id="nav-affiliate">Affiliate</a>
+    <a href="#" id="nav-dashboard" style="display:none">Dashboard</a>
+    <button id="btn-auth" class="cta">Login / Register</button>
+  </nav>
+</header>
+
+<main class="container" id="app">
+  <!-- HERO -->
+  <section id="page-home">
+    <div class="hero">
+      <div class="left card">
+        <h1>Learn real skills — earn with affiliate referrals.</h1>
+        <p class="muted">Enroll in industry-ready video courses. Share your referral link and earn commission on every signup.</p>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button onclick="showCourses()">Browse Courses</button>
+          <button onclick="openAuth()" class="pill">Start Free Trial</button>
+        </div>
+        <div style="margin-top:18px" class="muted-small">
+          <strong>How affiliate works:</strong> Share your unique link — when someone purchases within 30 days, you earn a commission.
+        </div>
+      </div>
+      <div class="right card">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="flex:1">
+            <div class="tiny muted">Featured course</div>
+            <h3 id="featured-title">Full-Stack Affiliate Marketing</h3>
+            <p class="muted">Hands-on course: create funnels, set up Stripe, and build an affiliate system using cookies and referral codes.</p>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <div class="pill">₹499</div>
+              <button onclick="viewCourse('fsam')">View Course</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Courses -->
+    <section style="margin-top:18px">
+      <h2>Popular Courses</h2>
+      <div id="courses-list" class="courses"></div>
+    </section>
+  </section>
+
+  <!-- Courses Page -->
+  <section id="page-courses" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2>All Courses</h2>
+      <div><input id="searchCourse" placeholder="Search courses..." /></div>
+    </div>
+    <div id="all-courses" class="courses"></div>
+  </section>
+
+  <!-- Single Course Detail (modal-like) -->
+  <section id="course-detail" style="display:none;margin-top:12px">
+    <div class="card">
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <div style="flex:1">
+          <h2 id="detail-title"></h2>
+          <div id="detail-desc" class="muted"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+            <div class="pill" id="detail-price">₹0</div>
+            <button id="btn-enroll">Enroll</button>
+            <button onclick="addToCart()" style="background:#94a3b8">Add to Cart</button>
+          </div>
+        </div>
+        <div style="width:260px">
+          <div class="course-thumb" id="detail-thumb">PREVIEW</div>
+          <div class="tiny muted" style="margin-top:8px">Instructor: <strong id="detail-instructor">N/A</strong></div>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <h3>Curriculum</h3>
+        <ul id="detail-curriculum"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cart / Checkout (simple) -->
+  <section id="cart-section" style="display:none;margin-top:12px">
+    <div class="card">
+      <h2>Checkout</h2>
+      <div id="cart-items"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <input id="coupon" placeholder="Coupon code (FREE50)" style="width:200px" />
+        <button onclick="applyCoupon()">Apply</button>
+        <div style="margin-left:auto"><strong>Total: ₹<span id="cart-total">0</span></strong></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button onclick="simulatePayment()" style="background:#10b981">Pay (Simulate)</button>
+        <button onclick="clearCart()" style="background:#ef4444">Clear Cart</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="page-dashboard" style="display:none;margin-top:12px">
+    <div class="dash">
+      <aside class="sidenav card">
+        <div style="margin-bottom:10px">
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="logo" style="width:48px;height:48px">U</div>
+            <div>
+              <div id="user-name" style="font-weight:700">Guest</div>
+              <div class="tiny muted" id="user-email">—</div>
+            </div>
+          </div>
+        </div>
+        <nav>
+          <a href="#" data-view="overview" class="active" onclick="switchDash(event)">Overview</a>
+          <a href="#" data-view="my-courses" onclick="switchDash(event)">My Courses</a>
+          <a href="#" data-view="player" onclick="switchDash(event)">Course Player</a>
+          <a href="#" data-view="affiliate" onclick="switchDash(event)">Affiliate</a>
+          <a href="#" data-view="certificates" onclick="switchDash(event)">Certificates</a>
+          <a href="#" data-view="support" onclick="switchDash(event)">Support</a>
+          <a href="#" data-view="settings" onclick="switchDash(event)">Settings</a>
+          <a href="#" onclick="logout()" style="margin-top:18px;color:#ef4444">Logout</a>
+        </nav>
+      </aside>
+
+      <main class="card" id="dash-main">
+        <!-- Overview -->
+        <div id="dash-overview">
+          <h2>Overview</h2>
+          <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap">
+            <div class="card" style="flex:1;min-width:220px">
+              <div class="tiny muted">Progress</div>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+                <div style="flex:1">
+                  <div class="progress-bar"><i id="overview-progress" style="width:0%"></i></div>
+                </div>
+                <div><strong id="overview-pct">0%</strong></div>
+              </div>
+            </div>
+            <div class="card" style="width:240px">
+              <div class="tiny muted">Wallet</div>
+              <div style="margin-top:8px;font-weight:700">₹<span id="wallet-balance">0</span></div>
+              <div class="muted-small">Pending & paid commissions from referrals</div>
+            </div>
+            <div class="card" style="width:240px">
+              <div class="tiny muted">Active Courses</div>
+              <div style="margin-top:8px;font-weight:700" id="active-count">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- My Courses -->
+        <div id="dash-my-courses" style="display:none">
+          <h2>My Courses</h2>
+          <div id="my-courses-list" style="margin-top:10px"></div>
+        </div>
+
+        <!-- Player -->
+        <div id="dash-player" style="display:none">
+          <h2>Course Player</h2>
+          <div class="player" style="margin-top:10px">
+            <div>
+              <h3>Lessons</h3>
+              <div id="lesson-list"></div>
+            </div>
+            <div>
+              <div class="video-box" id="video-player">Select lesson to play</div>
+              <div style="margin-top:10px;display:flex;gap:8px">
+                <button onclick="markComplete()" id="btn-mark">Mark Complete</button>
+                <button onclick="downloadCertificate()" style="background:#ef6a6a">Get Certificate</button>
+              </div>
+            </div>
+            <div>
+              <h3>Resources & Notes</h3>
+              <textarea id="lesson-notes" rows="10" placeholder="Your notes..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Affiliate -->
+        <div id="dash-affiliate" style="display:none">
+          <h2>Affiliate Panel</h2>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px">
+            <div class="card" style="flex:1;min-width:260px">
+              <div class="tiny muted">Your referral link</div>
+              <div style="margin-top:8px">
+                <input id="ref-link" readonly />
+              </div>
+              <div style="margin-top:8px;display:flex;gap:8px">
+                <button onclick="copyRef()">Copy</button>
+                <button onclick="simulateExternalClick()">Simulate Click</button>
+              </div>
+            </div>
+            <div class="card" style="width:240px">
+              <div class="tiny muted">Stats (last 30d)</div>
+              <div style="margin-top:8px">
+                <div>Clicks: <strong id="stat-clicks">0</strong></div>
+                <div>Signups: <strong id="stat-signups">0</strong></div>
+                <div>Earnings: <strong id="stat-earnings">₹0</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Certificates -->
+        <div id="dash-certificates" style="display:none">
+          <h2>Certificates</h2>
+          <div id="cert-list" style="margin-top:10px"></div>
+        </div>
+
+        <!-- Support -->
+        <div id="dash-support" style="display:none">
+          <h2>Support</h2>
+          <div style="display:flex;gap:12px">
+            <div style="flex:1">
+              <h4>Create Ticket</h4>
+              <input id="ticket-sub" placeholder="Subject" />
+              <textarea id="ticket-msg" rows="4" placeholder="Describe your issue"></textarea>
+              <button onclick="createTicket()">Create Ticket</button>
+            </div>
+            <div style="flex:1">
+              <h4>Your Tickets</h4>
+              <div id="tickets-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div id="dash-settings" style="display:none">
+          <h2>Settings</h2>
+          <div style="display:flex;gap:12px">
+            <div style="flex:1">
+              <label>Name</label><input id="set-name" />
+              <label style="margin-top:8px">Email</label><input id="set-email" />
+              <label style="margin-top:8px">Password</label><input id="set-pass" type="password" />
+              <div style="margin-top:8px;display:flex;gap:8px"><button onclick="saveSettings()">Save</button></div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </section>
+
+  <!-- Simple footer -->
+  <footer style="margin:26px 0;text-align:center;color:var(--muted)">
+    Prototype — replace simulated backend flows with real APIs for production.
+  </footer>
+
+</main>
+
+<!-- ---------- Auth Modal ---------- -->
+<div id="auth-modal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.45)">
+  <div class="card" style="width:420px;padding:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="auth-title">Login</h3><button onclick="closeAuth()" style="background:transparent;color:var(--muted)">Close</button>
+    </div>
+    <div id="auth-login">
+      <input id="login-email" placeholder="Email" type="email" />
+      <input id="login-pass" placeholder="Password" type="password" style="margin-top:8px"/>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button onclick="doLogin()">Login</button>
+        <button onclick="showRegister()" style="background:#94a3b8">Register</button>
+      </div>
+      <div style="margin-top:10px" class="tiny muted">Or login with Google (simulated)</div>
+    </div>
+
+    <div id="auth-register" style="display:none">
+      <input id="reg-name" placeholder="Full name" />
+      <input id="reg-email" placeholder="Email" style="margin-top:8px" />
+      <input id="reg-pass" placeholder="Password" type="password" style="margin-top:8px" />
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button onclick="doRegister()">Create account</button>
+        <button onclick="showLogin()" style="background:#94a3b8">Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================
+  Prototype Data & Helpers
+   - This is client-side simulation meant for demo
+=========================*/
+
+/* ------------ Seed courses data ------------ */
+const COURSES = [
+  {
+    id: 'fsam',
+    title: 'Full-Stack Affiliate Marketing',
+    price: 499,
+    desc: 'Build a real affiliate funnel, integrate payments, and scale your product.',
+    instructor: 'Asha Verma',
+    curriculum: [
+      {id:'l1',title:'Intro & Overview',duration:'8:12'},
+      {id:'l2',title:'Setting up Stripe & UPI',duration:'12:20'},
+      {id:'l3',title:'Affiliate tracking (cookies & codes)',duration:'20:10'},
+      {id:'l4',title:'Landing pages & Funnels',duration:'30:00'},
+      {id:'l5',title:'Scaling & Analytics',duration:'18:30'}
+    ]
+  },
+  {
+    id: 'uiux',
+    title: 'UI/UX for Product Designers',
+    price: 299,
+    desc: 'Hands-on UI/UX with Figma workflow and real-world patterns.',
+    instructor: 'Rajat Singh',
+    curriculum: [
+      {id:'u1',title:'Design fundamentals',duration:'10:00'},
+      {id:'u2',title:'Figma hands-on',duration:'22:25'}
+    ]
+  },
+  {
+    id: 'jsboot',
+    title: 'JavaScript Bootcamp',
+    price: 399,
+    desc: 'From basics to advanced patterns and web apps.',
+    instructor: 'Saira Khan',
+    curriculum: [
+      {id:'j1',title:'JS Basics',duration:'15:10'},
+      {id:'j2',title:'Async & APIs',duration:'28:40'}
+    ]
+  }
+];
+
+/* ------------ localStorage keys ------------ */
+const LS_USER_KEY = 'lc_user';         // {name,email,passwordHash,wallet,affiliateCode}
+const LS_CART_KEY = 'lc_cart';         // [courseId,...]
+const LS_ENROLL_KEY = 'lc_enroll';     // [{courseId,enrolledAt,progress,certCode}]
+const LS_STATS_KEY = 'lc_stats';       // affiliate clicks/signups/earnings
+const LS_TICKETS_KEY = 'lc_tickets';   // support tickets
+
+/* ------------ Simple utils ------------ */
+function $(id){return document.getElementById(id)}
+function save(key,val){localStorage.setItem(key, JSON.stringify(val))}
+function load(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def}catch(e){return def}}
+function uid(n=6){return Math.random().toString(36).slice(2,n+2)}
+
+/* ------------ Auth (simulated) ------------ */
+function openAuth(){ $('auth-modal').style.display='flex' }
+function closeAuth(){ $('auth-modal').style.display='none' }
+function showRegister(){ $('auth-login').style.display='none'; $('auth-register').style.display='block'; $('auth-title').innerText='Register' }
+function showLogin(){ $('auth-register').style.display='none'; $('auth-login').style.display='block'; $('auth-title').innerText='Login' }
+
+function doRegister(){
+  const name = $('reg-name').value.trim()
+  const email = $('reg-email').value.trim().toLowerCase()
+  const pass = $('reg-pass').value
+  if(!name||!email||!pass){alert('Fill all fields');return}
+  // store user
+  const user = {name,email,pass, wallet:0, affiliateCode: 'REF-'+uid(5), createdAt:Date.now()}
+  save(LS_USER_KEY, user)
+  alert('Account created — logged in.')
+  closeAuth(); renderHeaderForUser()
+}
+
+function doLogin(){
+  const email = $('login-email').value.trim().toLowerCase()
+  const pass = $('login-pass').value
+  const user = load(LS_USER_KEY, null)
+  if(!user || user.email !== email || user.pass !== pass){ alert('Invalid credentials (proto)'); return }
+  alert('Logged in')
+  closeAuth(); renderHeaderForUser()
+}
+
+/* ------------ Header & Nav ------------ */
+function renderHeaderForUser(){
+  const user = load(LS_USER_KEY, null)
+  if(user){
+    $('btn-auth').style.display='none'
+    $('nav-dashboard').style.display='inline-block'
+    $('nav-affiliate').style.display='inline-block'
+    $('user-name').innerText = user.name || 'User'
+    $('user-email').innerText = user.email || ''
+    $('nav-dashboard').onclick = ()=>openDashboard()
+  } else {
+    $('btn-auth').style.display='inline-block'
+    $('nav-dashboard').style.display='none'
+    $('nav-affiliate').style.display='none'
+  }
+}
+
+/* ------------ Render Courses ---------- */
+function renderCourses(listElem, courses){
+  listElem.innerHTML = ''
+  courses.forEach(c=>{
+    const div = document.createElement('div'); div.className='card'
+    div.innerHTML = `
+      <div class="course-thumb">${c.title.split(' ').slice(0,2).join(' ')}</div>
+      <h3 style="margin
